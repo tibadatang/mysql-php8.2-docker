@@ -1,0 +1,141 @@
+# Dokumentasi Docker Compose – MySQL + PHP 8.2 Apache
+
+## 1. Struktur Folder
+
+```
+project/
+├─ docker-compose.yml
+├─ Dockerfile       # kalau ada custom MySQL build
+├─ www/             # folder source code PHP
+│   └─ index.php
+```
+
+---
+
+## 2. Perintah Dasar Docker Compose
+
+### a. Start semua service
+
+```bash
+docker-compose up -d
+```
+
+* `-d` = detached, berjalan di background.
+* Service yang dijalankan:
+
+  * MySQL (`my_mysql`) di port `3306`
+  * PHP Apache (`my_web`) di port `8080`
+
+Cek container berjalan:
+
+```bash
+docker ps
+```
+
+---
+
+### b. Stop semua service
+
+```bash
+docker-compose down
+```
+
+* Menghentikan semua container.
+* Data MySQL tetap tersimpan karena pakai volume `mysql_data`.
+
+---
+
+### c. Stop tapi tidak hapus container / volume
+
+```bash
+docker-compose stop
+```
+
+### d. Restart container
+
+```bash
+docker-compose restart
+```
+
+---
+
+## 3. Edit Code PHP
+
+1. Masuk folder `www/` → edit file `.php` seperti `index.php` atau buat file baru.
+2. Karena folder di-mount ke container, perubahan **langsung terlihat** di browser.
+
+---
+
+## 4. Mengakses Aplikasi
+
+### a. Web
+
+* Buka browser:
+
+```
+http://localhost:8080
+```
+
+* Folder `www/` adalah root web (`/var/www/html` di container).
+
+### b. MySQL
+
+* Koneksi via terminal atau tool DB (phpMyAdmin, DBeaver, MySQL Workbench)
+
+```
+Host: localhost
+Port: 3306
+User: root
+Password: myrootpassword
+Database: mydb
+```
+
+* Via terminal:
+
+```bash
+docker exec -it my_mysql mysql -u root -p
+# Masukkan password: myrootpassword
+```
+
+---
+
+## 5. Build ulang MySQL (kalau ada perubahan Dockerfile)
+
+```bash
+docker-compose build mysql
+docker-compose up -d
+```
+
+---
+
+## 6. Log container
+
+* MySQL:
+
+```bash
+docker logs -f my_mysql
+```
+
+* PHP Apache:
+
+```bash
+docker logs -f my_web
+```
+
+---
+
+## 7. Hapus semua container dan volume (reset)
+
+```bash
+docker-compose down -v
+```
+
+* `-v` = menghapus volume `mysql_data` → semua data MySQL hilang.
+
+---
+
+## 8. Tips
+
+1. **Environment variable** di `docker-compose.yml` bisa diubah sesuai database yang dibutuhkan.
+2. Untuk port conflict, ganti di bagian `ports: "8080:80"` atau `3306:3306`.
+3. Gunakan `docker-compose ps` untuk melihat status service.
